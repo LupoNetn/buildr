@@ -2,88 +2,100 @@ import { SITE } from "@/lib/site";
 import Reveal from "./Reveal";
 import WaitlistForm from "./WaitlistForm";
 
-export function Hero() {
-  return (
-    <div className="hero" id="top">
-      <div className="glow" aria-hidden="true" />
-      <div className="wrap hero-inner">
-        <span className="pill"><span className="dot" /> Ticket #001 is being built now</span>
-        <h1>
-          Nobody hires you to reverse a binary tree.{" "}
-          <span className="grad">They hire you to fix the ticket.</span>
-        </h1>
-        <p className="hero-sub">
-          {SITE.name} drops you into a <strong>real codebase</strong> with a{" "}
-          <strong>real engineering ticket</strong> — the kind support files and finance confirms.
-          Find the bug in code you didn&apos;t write, ship a minimal fix, add the test, explain
-          the root cause. That&apos;s the whole game.
-        </p>
-        <div id="join">
-          <WaitlistForm id="waitlist-hero" />
-        </div>
-        <p className="hero-secondary">
-          Not ready? <a href="#ticket">Read Ticket #001 first ↓</a>
-        </p>
-      </div>
-    </div>
-  );
-}
-
-export function TicketPreview() {
+export function TicketAnatomy() {
+  const fields: [string, string, string][] = [
+    [
+      "01",
+      "A codebase you didn't write",
+      "Thousands of lines, most of it not relevant to your bug. Learning what to ignore is half the skill — and nobody tests it with a puzzle.",
+    ],
+    [
+      "02",
+      "A bug that only shows up sometimes",
+      "Roughly 1 in 40 transfers. The obvious fix breaks legitimate payments, so the acceptance criteria are watching for exactly that.",
+    ],
+    [
+      "03",
+      "Graded like a senior would",
+      "Correctness under concurrency, a minimal diff, a real regression test, and a root-cause write-up. Not a green checkmark.",
+    ],
+  ];
   return (
     <section id="ticket">
-      <div className="wrap ticket-layout">
+      <div className="wrap">
         <Reveal>
-          <p className="eyebrow">Ticket #001</p>
-          <h2>This is the first ticket. It&apos;s a real one.</h2>
-          <p className="section-sub">
+          <p className="field-label">Field 01 — Ticket #001</p>
+          <h2 className="section-title">
+            This is the first ticket. <span className="orange">It&apos;s a real one.</span>
+          </h2>
+          <p className="section-lede">
             No hints about where the bug lives. No toy function with the answer hiding in the
-            signature. Just a payments service, a complaint from support, and acceptance criteria.
-            The vagueness is the point — that&apos;s the actual job.
+            signature. Just a payments service, a complaint from support, and acceptance
+            criteria. The vagueness is the point — that&apos;s the actual job.
           </p>
-          <ul className="ticket-points">
-            <li><span><strong>A codebase you didn&apos;t write.</strong> Thousands of lines, most of it not relevant. Learning what to ignore is a skill.</span></li>
-            <li><span><strong>A bug that only shows up sometimes.</strong> Roughly 1 in 40 transfers. The easy fix breaks legitimate payments.</span></li>
-            <li><span><strong>Graded like a senior would.</strong> Correctness under concurrency, a minimal diff, a real regression test, a root-cause write-up.</span></li>
-          </ul>
         </Reveal>
-        <Reveal>
-          <article className="card ticket" aria-label="Preview of Ticket PAY-4821">
-            <div className="ticket-bar">
-              <span className="traffic"><span /><span /><span /></span>
-              tickets / PAY-4821
+        <div className="anatomy-grid">
+          <Reveal>
+            <div className="field-rows">
+              {fields.map(([no, title, body]) => (
+                <div className="field-row" key={no}>
+                  <span className="no">/{no}</span>
+                  <div>
+                    <h3>{title}</h3>
+                    <p>{body}</p>
+                  </div>
+                </div>
+              ))}
             </div>
-            <div className="ticket-body">
-              <div className="ticket-meta">
-                <span className="chip id">PAY-4821</span>
-                <span className="chip hot">Priority: High</span>
-                <span className="chip">Reporter: Support</span>
-                <span className="chip">Go · Postgres</span>
+          </Reveal>
+          <Reveal>
+            <div className="repo-panel" aria-label="The codebase you will be dropped into">
+              <div className="repo-head">
+                <span>
+                  Repo — <b>payments-service</b>
+                </span>
+                <span>Go · Postgres</span>
               </div>
-              <h3>Some customers are being credited twice</h3>
-              <p>
-                Since Tuesday, support has received 14 complaints from customers whose wallets were
-                credited twice for a single bank transfer. Finance confirmed the duplicates in the
-                ledger. It doesn&apos;t happen for every transfer — roughly 1 in 40.
-              </p>
-              <p style={{ marginTop: 12 }}>
-                The payment provider says their webhooks are &ldquo;at-least-once&rdquo; and may be
-                retried if we don&apos;t respond quickly.
-              </p>
-              <h4>Acceptance criteria</h4>
-              <ul className="ac">
-                <li><span className="box" />A single transfer can never credit a wallet more than once, no matter how many times the webhook arrives.</li>
-                <li><span className="box" />Legitimate transfers still credit normally — including two separate transfers of the same amount from the same customer.</li>
-                <li><span className="box" />Existing tests pass. Add a test that proves your fix.</li>
-              </ul>
-              <p className="ticket-note">
-                Note from the last engineer: &ldquo;The webhook handler is in{" "}
-                <code>internal/webhooks</code>, the ledger in <code>internal/ledger</code>. Please
-                don&apos;t rewrite the whole service — minimal fix.&rdquo;
+              <div className="repo-tree" aria-hidden="true">
+                <span className="dir">cmd/api/</span>
+                {"             "}
+                <span className="dim">server, routing, config</span>
+                {"\n"}
+                <span className="hot">internal/webhooks/</span>
+                {"   "}
+                <span className="dim">provider handler ← start here?</span>
+                {"\n"}
+                <span className="dir">internal/ledger/</span>
+                {"     "}
+                <span className="dim">double-entry, balances</span>
+                {"\n"}
+                <span className="dir">internal/wallets/</span>
+                {"    "}
+                <span className="dim">credit / debit</span>
+                {"\n"}
+                <span className="dir">internal/transfers/</span>
+                {"  "}
+                <span className="dim">lifecycle + states</span>
+                {"\n"}
+                <span className="dir">internal/auth/</span>
+                {"       "}
+                <span className="dim">probably not your bug</span>
+                {"\n"}
+                <span className="dir">internal/db/</span>
+                {"         "}
+                <span className="dim">migrations, queries</span>
+                {"\n"}
+                <span className="dim">README.md — setup, architecture,</span>
+                {"\n"}
+                <span className="dim">“known issues” (this bug isn&apos;t listed)</span>
+              </div>
+              <p className="repo-foot">
+                Visible tests pass. They just don&apos;t cover the duplicate-webhook case. Yours
+                will have to.
               </p>
             </div>
-          </article>
-        </Reveal>
+          </Reveal>
+        </div>
       </div>
     </section>
   );
@@ -92,38 +104,44 @@ export function TicketPreview() {
 export function HowItWorks() {
   const steps = [
     {
-      title: "Get dropped into a codebase",
-      body: "You get a repo that feels like a real team's service — auth, middleware, logging, seed data, a README. And one ticket, written the way tickets actually get written: incomplete.",
+      title: "Get dropped in",
+      body: "A repo that feels like a real team's service — auth, middleware, logging, seed data, a README. And one ticket, written the way tickets actually get written: incomplete.",
+      tag: "Repo + ticket",
     },
     {
       title: "Fix the ticket",
       body: "Read code you didn't write. Form a theory. Prove it. Ship the smallest fix that holds — then add the test that would have caught the bug before support did.",
+      tag: "Diff + test",
     },
     {
-      title: "Get scored like a senior",
-      body: "Hidden tests hammer your fix, including the cases you didn't think of. Your diff, your test, and your root-cause explanation all count. You get a result card you can share.",
+      title: "Get scored",
+      body: "Hidden tests hammer your fix, including the cases you didn't think of. Your diff, your test, and your root-cause explanation all count.",
+      tag: "Result card",
     },
   ];
   return (
     <section id="how">
       <div className="wrap">
         <Reveal>
-          <div className="section-head center">
-            <p className="eyebrow">How it works</p>
-            <h2>Practice the job, not the interview trick</h2>
-            <p className="section-sub">
-              About 45 minutes a ticket. Long enough to get properly stuck, short enough to do
-              every week.
-            </p>
-          </div>
+          <p className="field-label">Field 02 — How it works</p>
+          <h2 className="section-title">
+            Practice the job, <span className="orange">not the interview trick.</span>
+          </h2>
+          <p className="section-lede">
+            About 45 minutes a ticket. Long enough to get properly stuck, short enough to do
+            every week.
+          </p>
         </Reveal>
         <div className="steps">
           {steps.map((s, i) => (
             <Reveal key={s.title}>
-              <div className="card step">
-                <div className="step-num">{i + 1}</div>
+              <div className="step">
+                <div className="big-no" aria-hidden="true">
+                  0{i + 1}
+                </div>
                 <h3>{s.title}</h3>
                 <p>{s.body}</p>
+                <span className="step-tag">{s.tag}</span>
               </div>
             </Reveal>
           ))}
@@ -136,40 +154,46 @@ export function HowItWorks() {
 export function Comparison() {
   const rows: [string, string, string][] = [
     ["The task", "An isolated algorithm puzzle", "A ticket in a codebase you didn't write"],
-    ["What you practice", "Memorizing patterns for interviews", "Reading code, debugging, scoping a fix"],
+    ["You practice", "Memorizing patterns for interviews", "Reading code, debugging, scoping a fix"],
     ["The trap", "An edge case in the input", "A fix that passes once and breaks under concurrency"],
-    ["Proof you did it", "A green checkmark", "A diff, a regression test, a root-cause write-up"],
+    ["Your proof", "A green checkmark", "A diff, a regression test, a root-cause write-up"],
     ["Feels like", "Homework", "Tuesday at work"],
   ];
   return (
     <section>
       <div className="wrap">
         <Reveal>
-          <div className="section-head">
-            <p className="eyebrow">Why not LeetCode?</p>
-            <h2>Puzzles test recall. Tickets test engineering.</h2>
-          </div>
+          <p className="field-label">Field 03 — Why not LeetCode?</p>
+          <h2 className="section-title">
+            Puzzles test recall. <span className="orange">Tickets test engineering.</span>
+          </h2>
         </Reveal>
         <Reveal>
-          <div className="card compare">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col"><span style={{ position: "absolute", left: -9999 }}>Aspect</span></th>
-                  <th scope="col">Puzzle sites</th>
-                  <th scope="col" className="us">{SITE.name}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map(([aspect, them, us]) => (
-                  <tr key={aspect}>
-                    <td>{aspect}</td>
-                    <td className="them">{them}</td>
-                    <td className="us">{us}</td>
-                  </tr>
+          <div className="compare-grid">
+            <div className="panel them">
+              <p className="panel-label">Exhibit A</p>
+              <h3>Puzzle sites</h3>
+              <ul>
+                {rows.map(([aspect, them]) => (
+                  <li key={aspect}>
+                    <span className="aspect">{aspect}</span>
+                    <span className="value">{them}</span>
+                  </li>
                 ))}
-              </tbody>
-            </table>
+              </ul>
+            </div>
+            <div className="panel us">
+              <p className="panel-label">Exhibit B</p>
+              <h3>{SITE.name}</h3>
+              <ul>
+                {rows.map(([aspect, , us]) => (
+                  <li key={aspect}>
+                    <span className="aspect">{aspect}</span>
+                    <span className="value">{us}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </Reveal>
       </div>
@@ -187,40 +211,65 @@ export function Scoring() {
   ];
   return (
     <section id="scoring">
-      <div className="wrap score-layout">
+      <div className="wrap">
         <Reveal>
-          <p className="eyebrow">Scoring</p>
-          <h2>100 points. No participation trophies.</h2>
-          <p className="section-sub">
+          <p className="field-label">Field 04 — Scoring</p>
+          <h2 className="section-title">
+            100 points. <span className="orange">No participation trophies.</span>
+          </h2>
+          <p className="section-lede">
             A fix that works once but falls over when the webhook retries ten times at the same
             moment is not a fix. The rubric says so, out loud, before you start.
           </p>
-          <div className="rubric">
-            {rubric.map(([label, points]) => (
-              <div className="rubric-row" key={label}>
-                <span>{label}</span>
-                <strong>{points}</strong>
-              </div>
-            ))}
-          </div>
         </Reveal>
-        <Reveal>
-          <div className="card result-card">
-            <span className="example-tag">Example result card</span>
-            <p className="result-headline">
-              Fixed the double-credit bug in 38 minutes. Rank: senior-ish.
-            </p>
-            <div className="result-stats">
-              <div><b>5/5</b><span>hidden tests</span></div>
-              <div><b>38 min</b><span>time to fix</span></div>
-              <div><b>92/100</b><span>total score</span></div>
+        <div className="score-grid">
+          <Reveal>
+            <div className="rubric">
+              {rubric.map(([label, points]) => (
+                <div className="rubric-row" key={label}>
+                  <span>{label}</span>
+                  <strong>
+                    {points}
+                    <small> pts</small>
+                  </strong>
+                </div>
+              ))}
             </div>
-            <p className="result-foot">
-              This card is an illustration of the format, not a real result — nobody has run
-              Ticket #001 yet. The first cohort sets the bar.
-            </p>
-          </div>
-        </Reveal>
+          </Reveal>
+          <Reveal>
+            <div className="result-stub">
+              <div className="result-top">
+                <span>
+                  {SITE.name} — Result
+                  <br />
+                  PAY-4821
+                </span>
+                <span className="example-stamp">Example</span>
+              </div>
+              <p className="result-headline">
+                Fixed the double-credit bug in 38 minutes. Rank: senior-ish.
+              </p>
+              <div className="result-stats">
+                <div>
+                  <b>5/5</b>
+                  <span>Hidden tests</span>
+                </div>
+                <div>
+                  <b>38 min</b>
+                  <span>Time to fix</span>
+                </div>
+                <div>
+                  <b>92/100</b>
+                  <span>Total score</span>
+                </div>
+              </div>
+              <p className="result-foot">
+                This card is an illustration of the format, not a real result — nobody has run
+                Ticket #001 yet. The first cohort sets the bar.
+              </p>
+            </div>
+          </Reveal>
+        </div>
       </div>
     </section>
   );
@@ -253,15 +302,19 @@ export function Faq() {
     <section id="faq">
       <div className="wrap">
         <Reveal>
-          <div className="section-head center">
-            <p className="eyebrow">FAQ</p>
-            <h2>Straight answers</h2>
-          </div>
+          <p className="field-label">Field 05 — FAQ</p>
+          <h2 className="section-title">Straight answers.</h2>
         </Reveal>
         <div className="faq">
-          {items.map(([q, a]) => (
+          {items.map(([q, a], i) => (
             <details key={q}>
-              <summary>{q}</summary>
+              <summary>
+                <span className="qno">Q{i + 1}</span>
+                {q}
+                <span className="plus" aria-hidden="true">
+                  +
+                </span>
+              </summary>
               <p>{a}</p>
             </details>
           ))}
@@ -274,15 +327,21 @@ export function Faq() {
 export function FinalCta() {
   return (
     <section className="final">
-      <div className="glow" aria-hidden="true" />
-      <div className="wrap" style={{ position: "relative", zIndex: 1 }}>
+      <div className="final-watermark" aria-hidden="true">
+        #001
+      </div>
+      <div className="wrap">
         <Reveal>
-          <h2>Be one of the first 20 to fix <span style={{ whiteSpace: "nowrap" }}>PAY-4821</span>.</h2>
-          <p className="section-sub">
+          <p className="field-label">Field 06 — Cohort 01</p>
+          <h2>
+            Be one of the first 20 to fix{" "}
+            <span style={{ whiteSpace: "nowrap" }}>PAY-4821</span>.
+          </h2>
+          <p className="section-lede">
             One ticket, 45 minutes, a score you can share — and brutal honesty about whether it
             felt like real work. That feedback decides what {SITE.name} becomes.
           </p>
-          <WaitlistForm id="waitlist-final" />
+          <WaitlistForm id="waitlist-final" tone="orange" />
         </Reveal>
       </div>
     </section>
@@ -293,12 +352,16 @@ export function Footer() {
   return (
     <footer>
       <div className="wrap footer-row">
-        <a href="#top" className="logo">
-          <span className="logo-mark">{SITE.name.charAt(0)}</span>
+        <a href="#top" className="logo" style={{ fontSize: 21 }}>
+          <span className="logo-mark" style={{ width: 28, height: 28, fontSize: 18 }}>
+            {SITE.name.charAt(0)}
+          </span>
           {SITE.name}
         </a>
         <p>{SITE.tagline}</p>
-        <p>© {new Date().getFullYear()} {SITE.name}. Built ticket by ticket.</p>
+        <p>
+          © {new Date().getFullYear()} {SITE.name} — built ticket by ticket
+        </p>
       </div>
     </footer>
   );

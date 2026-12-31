@@ -1,13 +1,13 @@
 import Header from "@/components/Header";
+import Hero from "@/components/Hero";
 import {
   Comparison,
   Faq,
   FinalCta,
   Footer,
-  Hero,
   HowItWorks,
   Scoring,
-  TicketPreview,
+  TicketAnatomy,
 } from "@/components/Sections";
 
 export default function Home() {
@@ -16,7 +16,7 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
-        <TicketPreview />
+        <TicketAnatomy />
         <HowItWorks />
         <Comparison />
         <Scoring />

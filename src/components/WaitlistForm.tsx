@@ -11,7 +11,7 @@ type State =
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-export default function WaitlistForm({ id }: { id: string }) {
+export default function WaitlistForm({ id, tone }: { id: string; tone?: "orange" }) {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<State>({ kind: "idle" });
 
@@ -49,8 +49,8 @@ export default function WaitlistForm({ id }: { id: string }) {
 
   if (state.kind === "success") {
     return (
-      <div className="waitlist" role="status">
-        <p className="form-note ok" style={{ fontSize: 16, marginTop: 0 }}>
+      <div className={`waitlist${tone === "orange" ? " on-orange" : ""}`} role="status">
+        <p className="form-note ok" style={{ marginTop: 0 }}>
           You&apos;re on the list. When Ticket #001 opens for the first cohort, you&apos;ll hear from us.
         </p>
       </div>
@@ -58,11 +58,11 @@ export default function WaitlistForm({ id }: { id: string }) {
   }
 
   return (
-    <form className="waitlist" onSubmit={onSubmit} noValidate>
+    <form className={`waitlist${tone === "orange" ? " on-orange" : ""}`} onSubmit={onSubmit} noValidate>
+      <label htmlFor={id} className="waitlist-label">
+        Email — claim a cohort 01 seat
+      </label>
       <div className="waitlist-row">
-        <label htmlFor={id} className="sr-only" style={{ position: "absolute", left: -9999 }}>
-          Email address
-        </label>
         <input
           id={id}
           type="email"
@@ -72,8 +72,8 @@ export default function WaitlistForm({ id }: { id: string }) {
           onChange={(e) => setEmail(e.target.value)}
           disabled={state.kind === "loading"}
         />
-        <button className="btn btn-primary" type="submit" disabled={state.kind === "loading"}>
-          {state.kind === "loading" ? "Joining…" : SITE.waitlistCta}
+        <button type="submit" disabled={state.kind === "loading"}>
+          {state.kind === "loading" ? "Joining…" : `${SITE.waitlistCta} →`}
         </button>
       </div>
       {state.kind === "error" ? (

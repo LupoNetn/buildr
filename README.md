@@ -21,8 +21,13 @@ npm run start   # serve the production build
 npm run lint
 ```
 
-Stack: Next.js (App Router) + TypeScript, plain CSS in `src/app/globals.css`,
-components in `src/components/`.
+Stack: Next.js (App Router) + TypeScript, plain CSS (`src/app/globals.css`,
+`hero.css`, `sections.css`), components in `src/components/`.
+
+Design (v2): an incident board meets an editorial poster — warm near-black ink,
+signal orange, paper-toned physical ticket (perforation, stamp, barcode), Anton
+poster headlines, IBM Plex Mono ticket labels. Deliberately not the centered-hero /
+gradient-headline SaaS template v1 shipped with.
 
 ## Waitlist setup (required before launch)
 

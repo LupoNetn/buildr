@@ -7,14 +7,15 @@ export default function Header() {
         <a href="#top" className="logo" aria-label={`${SITE.name} home`}>
           <span className="logo-mark">{SITE.name.charAt(0)}</span>
           {SITE.name}
+          <sup>®</sup>
         </a>
         <nav className="nav-links" aria-label="Sections">
-          <a href="#ticket">Ticket #001</a>
-          <a href="#how">How it works</a>
-          <a href="#scoring">Scoring</a>
-          <a href="#faq">FAQ</a>
+          <a href="#ticket">01 / Ticket</a>
+          <a href="#how">02 / How</a>
+          <a href="#scoring">04 / Scoring</a>
+          <a href="#faq">05 / FAQ</a>
         </nav>
-        <a href="#join" className="btn btn-primary">{SITE.waitlistCta}</a>
+        <a href="#join" className="nav-cta">{SITE.waitlistCta} →</a>
       </div>
     </header>
   );
