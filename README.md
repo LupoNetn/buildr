@@ -29,27 +29,38 @@ signal orange, paper-toned physical ticket (perforation, stamp, barcode), Anton
 poster headlines, IBM Plex Mono ticket labels. Deliberately not the centered-hero /
 gradient-headline SaaS template v1 shipped with.
 
-## Waitlist setup (required before launch)
+## Waitlist setup
 
-The form posts to `POST /api/waitlist`. The route validates the email server-side, then
-forwards it as JSON to the URL in the `WAITLIST_WEBHOOK_URL` environment variable:
-
-```json
-{ "email": "dev@example.com", "source": "landing", "joinedAt": "2026-12-31T00:00:00.000Z" }
-```
-
-Point it at anything that accepts a JSON POST — a form service, a Google Sheets / Airtable
-automation webhook, a small serverless function, or your own API that writes to a database.
+The form posts to `POST /api/waitlist`, which validates the email server-side and
+stores it in Postgres (Neon) in the `waitlist_signups` table — see
+`db/migrations/0001_waitlist.sql` (the API also applies that DDL idempotently on
+first signup, so a fresh database works without a manual step). Duplicate emails
+(case-insensitive) get a friendly "already on the list" response, never an error.
+A honeypot field and a per-instance rate limit blunt bot bursts.
 
 ```bash
 cp .env.example .env.local
-# then set WAITLIST_WEBHOOK_URL=https://...
+# then set DATABASE_URL=postgresql://...   (Neon pooled connection string)
 ```
 
-On Vercel, set the same variable in Project Settings → Environment Variables.
+On Vercel, set `DATABASE_URL` in Project Settings → Environment Variables
+(production + preview), then redeploy. It is server-side only; never rename it
+with a `NEXT_PUBLIC_` prefix.
 
-**Until the variable is set, signups are not captured.** The API returns `503` and the page
-tells visitors honestly that the waitlist isn't connected yet. It never shows a fake success.
+Optional: set `WAITLIST_WEBHOOK_URL` to also forward each new signup as JSON
+`{ "email", "source", "joinedAt" }` to a sheet/automation. The database row is
+the record; webhook failures never fail a signup.
+
+**Until `DATABASE_URL` is set, signups are not captured.** The API returns `503`
+and the page tells visitors honestly that the waitlist isn't connected yet.
+It never shows a fake success.
+
+Reading the list (Neon console → SQL editor):
+
+```sql
+SELECT count(*) FROM waitlist_signups;
+SELECT email, source, created_at FROM waitlist_signups ORDER BY created_at;
+```
 
 ## Brand copy
 

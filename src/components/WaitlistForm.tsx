@@ -7,12 +7,14 @@ type State =
   | { kind: "idle" }
   | { kind: "loading" }
   | { kind: "success" }
+  | { kind: "already" }
   | { kind: "error"; message: string };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export default function WaitlistForm({ id, tone }: { id: string; tone?: "orange" }) {
   const [email, setEmail] = useState("");
+  const [company, setCompany] = useState(""); // honeypot, humans leave it empty
   const [state, setState] = useState<State>({ kind: "idle" });
 
   async function onSubmit(e: React.FormEvent) {
@@ -27,11 +29,14 @@ export default function WaitlistForm({ id, tone }: { id: string; tone?: "orange"
       const res = await fetch("/api/waitlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: value }),
+        body: JSON.stringify({ email: value, company }),
       });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        status?: string;
+      };
       if (res.ok) {
-        setState({ kind: "success" });
+        setState({ kind: data.status === "already-joined" ? "already" : "success" });
         setEmail("");
       } else if (res.status === 503) {
         setState({
@@ -47,11 +52,13 @@ export default function WaitlistForm({ id, tone }: { id: string; tone?: "orange"
     }
   }
 
-  if (state.kind === "success") {
+  if (state.kind === "success" || state.kind === "already") {
     return (
       <div className={`waitlist${tone === "orange" ? " on-orange" : ""}`} role="status">
         <p className="form-note ok" style={{ marginTop: 0 }}>
-          You&apos;re on the list. When Ticket #001 opens for the first cohort, you&apos;ll hear from us.
+          {state.kind === "already"
+            ? "You're already on the list — no need to join twice. We'll email you when your spot opens."
+            : "You're on the list. When Ticket #001 opens for the first cohort, you'll hear from us."}
         </p>
       </div>
     );
@@ -62,6 +69,17 @@ export default function WaitlistForm({ id, tone }: { id: string; tone?: "orange"
       <label htmlFor={id} className="waitlist-label">
         Email — claim a cohort 01 seat
       </label>
+      {/* Honeypot: hidden from people, tempting to bots. */}
+      <input
+        type="text"
+        name="company"
+        value={company}
+        onChange={(e) => setCompany(e.target.value)}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+      />
       <div className="waitlist-row">
         <input
           id={id}
